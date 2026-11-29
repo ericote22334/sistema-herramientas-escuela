@@ -1,14 +1,15 @@
-# Modelo de datos
+# Modelo de datos (actualizado en la versión 2)
 
-Base de datos relacional **MySQL**. Se eligió relacional porque los datos tienen relaciones claras (una herramienta tiene muchos préstamos; un encargado registra muchos préstamos) y el stock requiere **transacciones** para no quedar inconsistente.
+Base de datos relacional **MySQL/MariaDB** (motor InnoDB). Se eligió relacional porque los datos tienen relaciones claras y el stock requiere **transacciones**. Los cambios respecto de la Entrega 2 están en `cambios-de-diseno.md`.
 
-## 1. Diagrama entidad-relación
+## Diagrama entidad-relación
 
 ```mermaid
 erDiagram
   USUARIOS ||--o{ PRESTAMOS : "registra retiro"
-  USUARIOS ||--o{ PRESTAMOS : "registra devolución"
+  USUARIOS ||--o{ DEVOLUCIONES : "recibe devolución"
   HERRAMIENTAS ||--o{ PRESTAMOS : "se presta en"
+  PRESTAMOS ||--o{ DEVOLUCIONES : "se devuelve en"
   PRESTAMOS ||--o{ NOTIFICACIONES : "genera"
 
   USUARIOS {
@@ -17,16 +18,22 @@ erDiagram
     varchar usuario UK
     varchar password_hash
     enum rol "director | encargado"
-    enum turno
-    varchar horario
+    enum turno "mañana | tarde | vespertino"
+    time hora_ingreso
+    time hora_salida
     bool activo
   }
   HERRAMIENTAS {
     int id PK
+    varchar codigo UK
     varchar nombre
     varchar categoria
+    varchar ubicacion
     int stock_total
+    int stock_minimo
     int stock_disponible
+    varchar descripcion
+    bool activa
   }
   PRESTAMOS {
     int id PK
@@ -37,9 +44,14 @@ erDiagram
     enum tipo_persona "alumno | profesor"
     varchar curso "solo alumnos"
     int encargado_retiro_id FK
-    int encargado_devolucion_id FK "null hasta devolver"
     datetime fecha_retiro
-    datetime fecha_devolucion "null = no devuelto"
+  }
+  DEVOLUCIONES {
+    int id PK
+    int prestamo_id FK
+    int cantidad
+    int encargado_id FK
+    datetime fecha_devolucion
   }
   NOTIFICACIONES {
     int id PK
@@ -51,38 +63,28 @@ erDiagram
   }
 ```
 
-## 2. Descripción de las tablas
+## Tablas
 
-**usuarios** — Cuentas del sistema. `usuario` es único. La contraseña se guarda **hasheada** (`password_hash` de PHP), nunca en texto plano. `activo` permite dar de baja sin perder el historial.
+- **usuarios:** cuentas del sistema. La contraseña se guarda con `password_hash`. `activo` permite dar de baja sin perder historial.
+- **herramientas:** inventario. `stock_disponible` se guarda (lectura rápida) y se protege con una transacción y un `CHECK (stock_disponible >= 0 AND stock_disponible <= stock_total)`. `activa = 0` es una baja lógica.
+- **prestamos:** un registro por retiro. Guarda quién retira (nombre, apellido, tipo y curso).
+- **devoluciones:** un registro por devolución. Un préstamo puede tener varias (devoluciones parciales). Lo **pendiente** de un préstamo se calcula como `cantidad − SUM(devoluciones.cantidad)`.
+- **notificaciones** *(se agrega en la V3):* resultado de cada aviso por Telegram.
 
-**herramientas** — Inventario. `stock_total` es todo lo que la escuela posee; `stock_disponible` lo que está en el pañol. Las unidades prestadas son `stock_total - stock_disponible`.
-
-**prestamos** — Un registro por retiro. Si `fecha_devolucion` es NULL, la herramienta sigue prestada. De esta única tabla salen el historial de retiros, el de devoluciones y las estadísticas. Esta es la decisión central del diseño: **evita duplicar datos** entre "retiros" y "devoluciones".
-
-**notificaciones** *(se agrega en la V3)* — Registro de cada aviso enviado por Telegram, con su resultado. Permite reintentar los fallidos y demostrar el manejo de errores de la API.
-
-## 3. Reglas de integridad
+## Reglas de integridad
 
 - `stock_disponible` nunca es menor que 0 ni mayor que `stock_total`.
-- Un retiro y su descuento de stock se hacen en **una transacción**: o se guardan los dos o ninguno.
-- No se elimina una herramienta ni un usuario con préstamos asociados (clave foránea).
-- Si `tipo_persona = 'alumno'`, el campo `curso` es obligatorio (se valida en el servidor).
+- Retiro y devolución son **transacciones**: la fila de la herramienta se bloquea (`SELECT ... FOR UPDATE`), se guarda el movimiento y se actualiza el stock, todo junto o nada.
+- No se puede devolver más que lo pendiente ni devolver antes del retiro.
+- No se puede eliminar una herramienta con unidades prestadas; la baja es lógica.
+- Si la persona es alumno, el curso es obligatorio (validado en el servidor).
 
-## 4. Normalización
+## Índices
 
-- **1FN:** todos los campos son atómicos (nombre y apellido separados, sin listas en una celda).
-- **2FN:** todas las tablas tienen clave primaria simple (`id`), por lo que no hay dependencias parciales.
-- **3FN:** los datos de la herramienta están solo en `herramientas` y los del encargado solo en `usuarios`; `prestamos` los referencia por clave foránea y no los repite.
+Además de las claves primarias y los `UNIQUE` (`usuarios.usuario`, `herramientas.codigo`):
+`idx_prestamos_fecha_retiro` y `idx_devoluciones_fecha`, usados en los historiales por período, en las herramientas no devueltas y en los reportes.
 
-**Decisión consciente:** nombre, apellido y curso de quien retira están en `prestamos` y no en una tabla `personas`. La escuela no tiene (ni se pide) un padrón de alumnos y los datos se ingresan al momento del retiro. Si más adelante se quisiera, se puede extraer una tabla `personas`.
+## Normalización
 
-## 5. Claves
-
-| Tabla | Clave primaria | Claves foráneas | Únicas |
-|---|---|---|---|
-| usuarios | id | — | usuario |
-| herramientas | id | — | — |
-| prestamos | id | herramienta_id, encargado_retiro_id, encargado_devolucion_id | — |
-| notificaciones | id | prestamo_id | — |
-
-El script `database/schema.sql` del repositorio crea las primeras tres tablas.
+1FN: valores atómicos. 2FN: claves primarias simples. 3FN: los datos de la herramienta y del encargado están una sola vez y se referencian por clave foránea.
+Excepciones conscientes: (1) nombre, apellido y curso de quien retira van en `prestamos` (no hay padrón de alumnos); (2) se guarda `stock_disponible` aunque podría calcularse, para leerlo rápido, protegido por transacción y `CHECK`.

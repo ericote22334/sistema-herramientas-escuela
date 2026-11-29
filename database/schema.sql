@@ -1,42 +1,66 @@
--- Base de datos del Sistema de Herramientas (E.E.S.T. Nº 1)
+SET NAMES utf8mb4;
+-- Base de datos del Sistema de herramientas (E.E.S.T. Nº 1) — Versión 2
+-- ATENCIÓN: este script BORRA y vuelve a crear las tablas. Usarlo solo para instalar o reiniciar.
 CREATE DATABASE IF NOT EXISTS herramientas_eest1 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE herramientas_eest1;
 
-CREATE TABLE IF NOT EXISTS usuarios (
+DROP TABLE IF EXISTS devoluciones;
+DROP TABLE IF EXISTS prestamos;
+DROP TABLE IF EXISTS herramientas;
+DROP TABLE IF EXISTS usuarios;
+
+CREATE TABLE usuarios (
   id INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(80) NOT NULL,
   usuario VARCHAR(40) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   rol ENUM('director','encargado') NOT NULL,
-  turno ENUM('mañana','tarde','contraturno') NULL,
-  horario VARCHAR(60) NULL,
+  turno ENUM('mañana','tarde','vespertino') NULL,
+  hora_ingreso TIME NULL,
+  hora_salida TIME NULL,
   activo TINYINT(1) NOT NULL DEFAULT 1,
   creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS herramientas (
+CREATE TABLE herramientas (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  nombre VARCHAR(80) NOT NULL,
-  categoria VARCHAR(50) NOT NULL DEFAULT 'General',
-  stock_total INT NOT NULL DEFAULT 0 CHECK (stock_total >= 0),
-  stock_disponible INT NOT NULL DEFAULT 0 CHECK (stock_disponible >= 0),
-  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+  codigo VARCHAR(20) NOT NULL UNIQUE,
+  nombre VARCHAR(100) NOT NULL,
+  categoria VARCHAR(50) NOT NULL,
+  ubicacion VARCHAR(60) NULL,
+  stock_total INT NOT NULL,
+  stock_minimo INT NOT NULL DEFAULT 0,
+  stock_disponible INT NOT NULL,
+  descripcion VARCHAR(255) NULL,
+  activa TINYINT(1) NOT NULL DEFAULT 1,  -- 0 = dada de baja (se conserva el historial)
+  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CHECK (stock_disponible >= 0 AND stock_disponible <= stock_total)
+) ENGINE=InnoDB;
 
--- Un registro por retiro. Cuando se devuelve se completa fecha_devolucion (versión 2)
-CREATE TABLE IF NOT EXISTS prestamos (
+-- Un registro por retiro
+CREATE TABLE prestamos (
   id INT AUTO_INCREMENT PRIMARY KEY,
   herramienta_id INT NOT NULL,
-  cantidad INT NOT NULL DEFAULT 1,
+  cantidad INT NOT NULL,
   nombre VARCHAR(60) NOT NULL,
   apellido VARCHAR(60) NOT NULL,
   tipo_persona ENUM('alumno','profesor') NOT NULL,
-  curso VARCHAR(20) NULL,
+  curso VARCHAR(10) NULL,               -- solo alumnos
   encargado_retiro_id INT NOT NULL,
-  encargado_devolucion_id INT NULL,
-  fecha_retiro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  fecha_devolucion DATETIME NULL,
+  fecha_retiro DATETIME NOT NULL,
   FOREIGN KEY (herramienta_id) REFERENCES herramientas(id),
-  FOREIGN KEY (encargado_retiro_id) REFERENCES usuarios(id),
-  FOREIGN KEY (encargado_devolucion_id) REFERENCES usuarios(id)
-);
+  FOREIGN KEY (encargado_retiro_id) REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+CREATE INDEX idx_prestamos_fecha_retiro ON prestamos (fecha_retiro);
+
+-- Un registro por devolución (puede ser parcial: un préstamo tiene muchas devoluciones)
+CREATE TABLE devoluciones (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  prestamo_id INT NOT NULL,
+  cantidad INT NOT NULL,
+  encargado_id INT NOT NULL,
+  fecha_devolucion DATETIME NOT NULL,
+  FOREIGN KEY (prestamo_id) REFERENCES prestamos(id),
+  FOREIGN KEY (encargado_id) REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+CREATE INDEX idx_devoluciones_fecha ON devoluciones (fecha_devolucion);

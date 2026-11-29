@@ -47,7 +47,7 @@ flowchart LR
 | CU-01 / CU-02 Iniciar y cerrar sesión | ✔ | ✔ |
 | CU-03 Gestionar encargados | ✔ | ✘ |
 | CU-04 Gestionar herramientas (alta y edición) | ✔ | ✔ |
-| CU-04 Eliminar herramientas | ✔ | ✘ |
+| CU-04 Eliminar herramientas | ✔ | ✔ |
 | CU-05 Consultar stock | ✔ | ✔ |
 | CU-06 / CU-07 Retiros y devoluciones | ✔ | ✔ |
 | CU-08 / CU-09 Historiales | ✔ | ✔ |
@@ -69,9 +69,9 @@ flowchart LR
 - **Alternativos:** el usuario ya existe → error; contraseña de menos de 8 caracteres → error; la "baja" desactiva la cuenta (no la borra, para conservar el historial).
 
 ### CU-04 Gestionar herramientas
-- **Actores:** Director, Encargado (solo el Director elimina).
+- **Actores:** Director, Encargado.
 - **Flujo principal:** 1) Abre "Herramientas". 2) Elige nueva, editar o eliminar. 3) Completa nombre, categoría y cantidad total. 4) El sistema valida y guarda.
-- **Alternativos:** no se puede bajar la cantidad total por debajo de las unidades prestadas; no se puede eliminar una herramienta con historial de préstamos.
+- **Alternativos:** no se puede bajar la cantidad total por debajo de las unidades prestadas; no se puede eliminar una herramienta con préstamos pendientes (la baja es lógica: se conserva el historial).
 
 ### CU-06 Registrar retiro
 - **Actores:** Encargado, Director.
@@ -83,8 +83,8 @@ flowchart LR
 ### CU-07 Registrar devolución
 - **Actores:** Encargado, Director.
 - **Precondición:** existe un préstamo abierto.
-- **Flujo principal:** 1) Busca el préstamo abierto (por persona o herramienta). 2) Confirma la devolución. 3) El sistema completa la fecha de devolución y el encargado que la recibió, y **aumenta el stock**. 4) Dispara CU-11.
-- **Alternativos:** el préstamo ya estaba devuelto → error; falla Telegram → se guarda igual.
+- **Flujo principal:** 1) Elige el préstamo pendiente. 2) Indica la cantidad que devuelve (puede ser **parcial**) y la fecha y hora. 3) El sistema registra la devolución con el encargado que la recibió y **aumenta el stock**. 4) Dispara CU-11.
+- **Alternativos:** el préstamo ya estaba devuelto por completo → error; cantidad mayor a la pendiente → error; devolución anterior al retiro → error; falla Telegram → se guarda igual.
 
 ### CU-08 / CU-09 Consultar historiales
 - **Flujo principal:** 1) Abre el historial. 2) Filtra por herramienta, persona, curso o rango de fechas. 3) El sistema muestra la lista (sin filtros, se ven los últimos registros).

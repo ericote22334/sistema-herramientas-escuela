@@ -15,3 +15,6 @@ cargar_env();
 function env(string $clave, $defecto = null) {
     return $_ENV[$clave] ?? $defecto;
 }
+
+// Hora de Argentina para todas las fechas del sistema
+date_default_timezone_set('America/Argentina/Buenos_Aires');
