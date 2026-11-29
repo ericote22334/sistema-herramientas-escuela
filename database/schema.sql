@@ -1,9 +1,10 @@
 SET NAMES utf8mb4;
--- Base de datos del Sistema de herramientas (E.E.S.T. Nº 1) — Versión 2
+-- Base de datos del Sistema de herramientas (E.E.S.T. Nº 1) — Versión 3
 -- ATENCIÓN: este script BORRA y vuelve a crear las tablas. Usarlo solo para instalar o reiniciar.
 CREATE DATABASE IF NOT EXISTS herramientas_eest1 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE herramientas_eest1;
 
+DROP TABLE IF EXISTS notificaciones;
 DROP TABLE IF EXISTS devoluciones;
 DROP TABLE IF EXISTS prestamos;
 DROP TABLE IF EXISTS herramientas;
@@ -64,3 +65,17 @@ CREATE TABLE devoluciones (
   FOREIGN KEY (encargado_id) REFERENCES usuarios(id)
 ) ENGINE=InnoDB;
 CREATE INDEX idx_devoluciones_fecha ON devoluciones (fecha_devolucion);
+
+-- Un registro por aviso de Telegram (V3). Guarda el resultado de cada envío para poder reintentar los fallidos.
+CREATE TABLE notificaciones (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  prestamo_id INT NOT NULL,
+  tipo ENUM('retiro','devolucion','no_devuelta') NOT NULL,
+  estado ENUM('enviada','fallida','pendiente') NOT NULL DEFAULT 'pendiente',
+  mensaje VARCHAR(600) NOT NULL,        -- texto exacto del aviso (se reenvía igual al reintentar)
+  detalle_error VARCHAR(255) NULL,      -- motivo si falló o quedó pendiente
+  intentos INT NOT NULL DEFAULT 0,
+  fecha DATETIME NOT NULL,
+  FOREIGN KEY (prestamo_id) REFERENCES prestamos(id),
+  INDEX idx_notificaciones_estado (estado)
+) ENGINE=InnoDB;
