@@ -78,7 +78,7 @@ try {
         $pdo->prepare('UPDATE herramientas SET stock_disponible = stock_disponible + ? WHERE id = ?')->execute([$cantidad, $p['herramienta_id']]);
         $pdo->commit();
 
-        notificar_evento('devolucion', $prestamoId);
+        notificar_evento('devolucion', $prestamoId, $devId);
         responder(['ok' => true, 'id' => id_devolucion($devId), 'completa' => $cantidad === $pendiente]);
     }
 

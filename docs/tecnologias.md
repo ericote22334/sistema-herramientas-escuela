@@ -32,4 +32,4 @@
 
 ## Manejo de errores de la API externa
 
-Si Telegram no responde, la operación del usuario (retiro o devolución) **no se bloquea**: se guarda igual, la notificación se registra como "fallida" con su motivo y se reintenta. La llamada usa un **timeout** corto para que la pantalla no quede colgada.
+Si Telegram no responde, la operación del usuario (retiro o devolución) **no se bloquea**: se guarda igual, la notificación se registra como "fallida" con su motivo y el director puede reintentarla (un aviso o todos juntos) desde la pestaña "Avisos de Telegram" del historial. La llamada usa un **timeout** corto para que la pantalla no quede colgada.

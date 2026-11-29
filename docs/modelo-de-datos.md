@@ -58,7 +58,9 @@ erDiagram
     int prestamo_id FK
     enum tipo "retiro | devolucion | no_devuelta"
     enum estado "enviada | fallida | pendiente"
+    varchar mensaje "texto exacto del aviso"
     varchar detalle_error
+    int intentos
     datetime fecha
   }
 ```
@@ -69,7 +71,7 @@ erDiagram
 - **herramientas:** inventario. `stock_disponible` se guarda (lectura rápida) y se protege con una transacción y un `CHECK (stock_disponible >= 0 AND stock_disponible <= stock_total)`. `activa = 0` es una baja lógica.
 - **prestamos:** un registro por retiro. Guarda quién retira (nombre, apellido, tipo y curso).
 - **devoluciones:** un registro por devolución. Un préstamo puede tener varias (devoluciones parciales). Lo **pendiente** de un préstamo se calcula como `cantidad − SUM(devoluciones.cantidad)`.
-- **notificaciones** *(se agrega en la V3):* resultado de cada aviso por Telegram.
+- **notificaciones** *(V3)*: un registro por aviso de Telegram. `estado` es `enviada`, `fallida` (se intentó y Telegram no respondió o rechazó el mensaje) o `pendiente` (todavía no se pudo intentar, por ejemplo porque falta configurar el `.env`). `mensaje` guarda el texto exacto para reenviarlo igual; `detalle_error` guarda el motivo; `intentos` cuenta los envíos reales.
 
 ## Reglas de integridad
 
@@ -82,7 +84,7 @@ erDiagram
 ## Índices
 
 Además de las claves primarias y los `UNIQUE` (`usuarios.usuario`, `herramientas.codigo`):
-`idx_prestamos_fecha_retiro` y `idx_devoluciones_fecha`, usados en los historiales por período, en las herramientas no devueltas y en los reportes.
+`idx_prestamos_fecha_retiro` y `idx_devoluciones_fecha`, usados en los historiales por período, en las herramientas no devueltas y en los reportes; e `idx_notificaciones_estado`, para encontrar rápido los avisos pendientes o fallidos.
 
 ## Normalización
 

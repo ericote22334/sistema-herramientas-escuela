@@ -77,7 +77,7 @@ flowchart LR
 - **Actores:** Encargado, Director.
 - **Precondición:** sesión iniciada; la herramienta tiene stock disponible.
 - **Flujo principal:** 1) Elige la herramienta y la cantidad. 2) Ingresa nombre y apellido de quien retira, si es alumno o profesor y, si es alumno, el curso. 3) El sistema valida. 4) Registra el préstamo con fecha y hora, y **descuenta el stock** (en una transacción). 5) Dispara CU-11 (notificación).
-- **Alternativos:** cantidad mayor al stock disponible → error; curso vacío cuando es alumno → error; si falla Telegram, el retiro **igual se guarda** y la notificación queda como "pendiente".
+- **Alternativos:** cantidad mayor al stock disponible → error; curso vacío cuando es alumno → error; si falla Telegram, el retiro **igual se guarda** y la notificación queda como "fallida" (o "pendiente" si Telegram no está configurado); el director puede reintentarla desde Historial → Avisos de Telegram.
 - **Postcondición:** préstamo abierto y stock disminuido.
 
 ### CU-07 Registrar devolución
