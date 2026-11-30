@@ -23,7 +23,7 @@ Equipo de **2 personas** y **un solo mes de TP** (menos de una semana para lo qu
 | V2 | 25–26/11 | Usuarios, retiros y devoluciones |
 | V3 | 27–28/11 | Historiales con filtros y notificaciones Telegram |
 | V4 | 29/11 | Reportes y alertas de no devueltas |
-| V5 | 30/11 | Pruebas, documentación, manual, Docker y retrospectiva |
+| V5 | 30/11 | Pruebas, documentación, manual de usuario y retrospectiva (Docker no se hizo) |
 | Colchón | 1/12 | Corrección de errores y ensayo de la defensa |
 
 ## Reparto de responsabilidades

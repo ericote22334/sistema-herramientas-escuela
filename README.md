@@ -26,7 +26,7 @@ Los dos conocen y pueden explicar todo el proyecto.
 
 ## Tecnologías
 
-PHP 8 · MySQL (PDO) · Bootstrap 5 · JavaScript (AJAX con `fetch`) · Chart.js · API de Telegram Bot · PHPUnit.
+PHP 8 · MySQL (PDO) · Bootstrap 5 · JavaScript (AJAX con `fetch`) · Chart.js · API de Telegram Bot · pruebas automáticas con un script PHP propio (`tests/run.php`).
 
 ## Requisitos
 
@@ -74,8 +74,11 @@ Cambiar estas contraseñas antes de usar el sistema en la escuela.
    TELEGRAM_CHAT_ID=el_numero_de_chat
    ```
 5. Ingresar como director o encargado → **Historial → Avisos de Telegram** → **Enviar mensaje de prueba**. Si llega el mensaje al celular, está todo listo.
-6. Para iniciar el bot antes de enviar un /start ejecutar este comando en powershell: cd "C:\xampp\htdocs\sistemas computacionales\sistema-herramientas-escuela"
-C:\xampp\php\php.exe poller_telegram.php
+6. Para que el bot responda consultas sin tener una URL pública, abrir PowerShell en la carpeta del proyecto y dejar corriendo:
+   ```powershell
+   cd C:\xampp\htdocs\sistema-herramientas-escuela
+   C:\xampp\php\php.exe poller_telegram.php
+   ```
 
 Cada retiro y devolución genera un aviso que queda registrado en la tabla `notificaciones` con su estado:
 
@@ -149,11 +152,20 @@ sistema-herramientas-escuela/
 
 - `casos-de-uso.md`, `modelo-de-datos.md`, `tecnologias.md`, `metodologia.md`
 - `cambios-de-diseno.md`: diferencias entre el diseño original y el sistema final
+- `plan-de-pruebas.md`: pruebas automáticas y manuales, con resultado esperado y obtenido
+- `manual-de-usuario.md`: cómo usar el sistema como director y como encargado
 - `uso-de-ia.md`: uso de herramientas de IA en el proyecto
+- `retrospectiva.md`: qué salió bien, qué salió mal y qué haríamos distinto
 
 ## Ejecutar las pruebas automatizadas
 
-Disponible desde la versión 5. Con Composer instalado: `composer install` y luego `vendor/bin/phpunit`.
+No hace falta instalar nada: alcanza con el PHP de XAMPP. Desde PowerShell, dentro de la carpeta del proyecto:
+
+```powershell
+C:\xampp\php\php.exe tests\run.php
+```
+
+Si todo está bien, el último renglón dice `Resultado: 18 de 18 pruebas pasaron.`; si alguna falla, se muestra cuál y qué se esperaba. Las pruebas no usan la base de datos ni internet: verifican formatos de ID, estado del stock y de los préstamos, validación de fechas, armado de los avisos de Telegram, filtros del bot y reglas del diseño en el código (transacciones, `CHECK` de stock, contraseñas con hash). Los casos completos, incluidas las pruebas manuales en el navegador, están en `docs/plan-de-pruebas.md`.
 
 ## Estado del proyecto
 
@@ -163,4 +175,4 @@ Disponible desde la versión 5. Con Composer instalado: `composer install` y lue
 | V2 | Nuevo diseño, inventario, encargados, retiros y devoluciones | Hecha |
 | V3 | Historiales con filtros y notificaciones por Telegram | Hecha |
 | V4 | Reportes y alertas de no devueltas | Hecha |
-| V5 | Pruebas, manual de usuario y cierre | Pendiente |
+| V5 | Pruebas automáticas, plan de pruebas, manual de usuario, uso de IA y retrospectiva | Hecha |

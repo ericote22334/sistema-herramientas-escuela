@@ -31,13 +31,15 @@ flowchart LR
     CU10(CU-10 Ver reportes y estadísticas)
     CU11(CU-11 Enviar notificación)
     CU12(CU-12 Ver herramientas no devueltas)
+    CU13(CU-13 Consultar por Telegram)
   end
 
-  D --- CU01 & CU02 & CU03 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09 & CU10 & CU11 & CU12
-  E --- CU01 & CU02 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09 & CU11 & CU12
+  D --- CU01 & CU02 & CU03 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09 & CU10 & CU11 & CU12 & CU13
+  E --- CU01 & CU02 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09 & CU11 & CU12 & CU13
   CU06 -. incluye .-> CU11
   CU07 -. incluye .-> CU11
   CU11 --- T
+  CU13 --- T
 ```
 
 **Permisos por rol**
@@ -54,6 +56,7 @@ flowchart LR
 | CU-10 Reportes y estadísticas | ✔ | ✘ |
 | CU-11 Enviar notificación | ✔ | ✔ |
 | CU-12 Herramientas no devueltas | ✔ | ✔ |
+| CU-13 Consultar por Telegram | ✔ | ✔ |
 
 ## 3. Especificación de los casos de uso principales
 
@@ -104,3 +107,9 @@ flowchart LR
 
 ### CU-12 Ver herramientas no devueltas
 - **Flujo principal:** desde el resumen general o Reportes, el sistema muestra visualmente los préstamos que todavía tienen unidades pendientes, sin umbral de horas y sin mensajes automáticos.
+
+### CU-13 Consultar retiros y devoluciones por Telegram
+- **Actores:** Director, Encargado (desde un chat autorizado); **actor secundario:** Telegram.
+- **Precondición:** el bot está encendido (poller o webhook) y el chat figura en el `.env`.
+- **Flujo principal:** 1) La persona le escribe al bot. 2) Elige Retiros o Devoluciones. 3) Elige "Toda la lista" o "Buscar por filtros" (por ejemplo `curso:3A | herramienta:taladro`). 4) El bot responde con los resultados de a cinco.
+- **Alternativos:** el chat no está autorizado → no se muestran datos; filtro o fecha inválidos → el bot avisa y no busca.

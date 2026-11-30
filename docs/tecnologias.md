@@ -8,9 +8,9 @@
 | Interactividad | **JavaScript + `fetch` (AJAX)** | Las tablas y los formularios se actualizan sin recargar la página y con mensajes de error claros. |
 | Gráficos | **Chart.js** | Biblioteca por CDN para los reportes de demanda y devolución del Menú B. |
 | Notificaciones (Menú A) | **API de Telegram Bot** | Gratuita, sin verificación de empresa (WhatsApp es de pago) y llega al teléfono del director al instante. |
-| Pruebas | **PHPUnit** | Estándar para pruebas automatizadas en PHP. |
+| Pruebas | **Script PHP propio** (`tests/run.php`) | Se ejecuta con el PHP de XAMPP, sin instalar Composer ni PHPUnit. Ver `plan-de-pruebas.md`. |
 | Control de versiones | **Git + GitHub** | Obligatorio; repositorio compartido con el docente. |
-| Contenedores (extra) | **Docker** | Permite que cualquiera instale el sistema con un solo comando. |
+| Contenedores (extra) | *Docker (no implementado)* | Era un extra opcional; se priorizó terminar lo obligatorio. |
 | Entorno de desarrollo | **XAMPP + VS Code** | Gratuitos y conocidos por los dos integrantes. |
 
 ## Decisiones de seguridad

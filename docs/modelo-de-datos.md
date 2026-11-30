@@ -63,6 +63,13 @@ erDiagram
     int intentos
     datetime fecha
   }
+
+  TELEGRAM_CONVERSACIONES {
+    varchar chat_id PK
+    enum tipo "retiros | devoluciones"
+    varchar filtros
+    int offset_lista
+  }
 ```
 
 ## Tablas
@@ -72,6 +79,7 @@ erDiagram
 - **prestamos:** un registro por retiro. Guarda quién retira (nombre, apellido, tipo y curso).
 - **devoluciones:** un registro por devolución. Un préstamo puede tener varias (devoluciones parciales). Lo **pendiente** de un préstamo se calcula como `cantidad − SUM(devoluciones.cantidad)`.
 - **notificaciones** *(V3)*: un registro por aviso de Telegram. `estado` es `enviada`, `fallida` (se intentó y Telegram no respondió o rechazó el mensaje) o `pendiente` (todavía no se pudo intentar, por ejemplo porque falta configurar el `.env`). `mensaje` guarda el texto exacto para reenviarlo igual; `detalle_error` guarda el motivo; `intentos` cuenta los envíos reales.
+- **telegram_conversaciones** *(V3)*: una fila por chat del bot de consultas. Guarda qué lista está viendo (`retiros` o `devoluciones`), los filtros y la página, para poder seguir la conversación. No se relaciona con las demás tablas.
 - Los reportes *(V4)* se calculan en el momento a partir de `prestamos` y `devoluciones`; no agregan tablas ni guardan estadísticas duplicadas. El porcentaje de devolución se calcula como unidades devueltas divididas por unidades retiradas.
 - Las alertas *(V4)* son los préstamos cuyo saldo pendiente es mayor que cero. No dependen de un umbral de horas y solo se muestran en pantalla.
 
