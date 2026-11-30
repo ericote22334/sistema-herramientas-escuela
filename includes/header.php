@@ -1,5 +1,5 @@
 <?php
-// Variables esperadas: $titulo, $seccion (inicio|inventario|retiros|devoluciones|historial|encargados)
+// Variables esperadas: $titulo, $seccion (inicio|inventario|retiros|devoluciones|historial|reportes|encargados)
 
 $u = usuario_actual();
 $seccion = $seccion ?? '';
@@ -9,7 +9,8 @@ $menu = [
     ['retiros', 'retiros.php', '03', 'Retiros', ['director', 'encargado']],
     ['devoluciones', 'devoluciones.php', '04', 'Devoluciones', ['director', 'encargado']],
     ['historial', 'historial.php', '05', 'Historial', ['director', 'encargado']],
-    ['encargados', 'encargados.php', '06', 'Encargados', ['director']],
+    ['reportes', 'reportes.php', '06', 'Reportes', ['director']],
+    ['encargados', 'encargados.php', '07', 'Encargados', ['director']],
 ];
 ?>
 <!DOCTYPE html>

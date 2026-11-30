@@ -72,6 +72,8 @@ erDiagram
 - **prestamos:** un registro por retiro. Guarda quién retira (nombre, apellido, tipo y curso).
 - **devoluciones:** un registro por devolución. Un préstamo puede tener varias (devoluciones parciales). Lo **pendiente** de un préstamo se calcula como `cantidad − SUM(devoluciones.cantidad)`.
 - **notificaciones** *(V3)*: un registro por aviso de Telegram. `estado` es `enviada`, `fallida` (se intentó y Telegram no respondió o rechazó el mensaje) o `pendiente` (todavía no se pudo intentar, por ejemplo porque falta configurar el `.env`). `mensaje` guarda el texto exacto para reenviarlo igual; `detalle_error` guarda el motivo; `intentos` cuenta los envíos reales.
+- Los reportes *(V4)* se calculan en el momento a partir de `prestamos` y `devoluciones`; no agregan tablas ni guardan estadísticas duplicadas. El porcentaje de devolución se calcula como unidades devueltas divididas por unidades retiradas.
+- Las alertas *(V4)* son los préstamos cuyo saldo pendiente es mayor que cero. No dependen de un umbral de horas y solo se muestran en pantalla.
 
 ## Reglas de integridad
 
@@ -84,7 +86,7 @@ erDiagram
 ## Índices
 
 Además de las claves primarias y los `UNIQUE` (`usuarios.usuario`, `herramientas.codigo`):
-`idx_prestamos_fecha_retiro` y `idx_devoluciones_fecha`, usados en los historiales por período, en las herramientas no devueltas y en los reportes; e `idx_notificaciones_estado`, para encontrar rápido los avisos pendientes o fallidos.
+`idx_prestamos_fecha_retiro` y `idx_devoluciones_fecha` ayudan a consultar los historiales por período; las claves foráneas de `prestamo_id` permiten calcular devoluciones y saldos pendientes. `idx_notificaciones_estado` ayuda a encontrar avisos pendientes o fallidos.
 
 ## Normalización
 

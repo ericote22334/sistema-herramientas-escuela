@@ -93,8 +93,9 @@ flowchart LR
 
 ### CU-10 Ver reportes y estadísticas
 - **Actor:** Director.
-- **Flujo principal:** 1) Abre "Reportes". 2) Elige un período. 3) El sistema muestra gráficos: herramientas más solicitadas, retiros por curso y por mes, y herramientas con stock bajo.
-- **Fin:** ayuda a decidir qué herramientas comprar.
+- **Flujo principal:** 1) Abre "Reportes". 2) El sistema muestra las herramientas más solicitadas por alumnos y docentes, las tasas de devolución por herramienta y la comparación entre ambos tipos de persona.
+- **Cálculo:** las tasas usan unidades devueltas ÷ unidades retiradas sobre todo el historial.
+- **Fin:** ayuda a comparar el uso y las devoluciones.
 
 ### CU-11 Enviar notificación
 - **Actores:** Director, Encargado; **actor secundario:** Telegram.
@@ -102,4 +103,4 @@ flowchart LR
 - **Alternativos:** la API no responde (timeout) o devuelve error → se registra como "fallida" y se reintenta; el usuario no ve interrumpido su trabajo.
 
 ### CU-12 Ver herramientas no devueltas
-- **Flujo principal:** el sistema lista los préstamos abiertos con más de X horas (configurable). Si hay alguno, envía un aviso al director por CU-11.
+- **Flujo principal:** desde el resumen general o Reportes, el sistema muestra visualmente los préstamos que todavía tienen unidades pendientes, sin umbral de horas y sin mensajes automáticos.

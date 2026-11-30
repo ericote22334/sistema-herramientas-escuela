@@ -6,7 +6,7 @@
 | Base de datos | **MySQL** (acceso con **PDO**) | Relacional, gratuita y con transacciones. PDO con consultas preparadas evita la **inyección SQL**. |
 | Estructura web | **HTML5 + Bootstrap 5** | Diseño **responsive** con poco código, lo que cumple el requisito de que se vea bien en celular (el encargado puede usar el teléfono). |
 | Interactividad | **JavaScript + `fetch` (AJAX)** | Las tablas y los formularios se actualizan sin recargar la página y con mensajes de error claros. |
-| Gráficos | **Chart.js** | Biblioteca liviana por CDN para los reportes del Menú B. |
+| Gráficos | **Chart.js** | Biblioteca por CDN para los reportes de demanda y devolución del Menú B. |
 | Notificaciones (Menú A) | **API de Telegram Bot** | Gratuita, sin verificación de empresa (WhatsApp es de pago) y llega al teléfono del director al instante. |
 | Pruebas | **PHPUnit** | Estándar para pruebas automatizadas en PHP. |
 | Control de versiones | **Git + GitHub** | Obligatorio; repositorio compartido con el docente. |

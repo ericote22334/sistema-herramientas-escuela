@@ -22,7 +22,7 @@ Los dos conocen y pueden explicar todo el proyecto.
 - El stock baja al retirar y sube al devolver.
 - Historial de retiros y de devoluciones con filtros de búsqueda (persona, herramienta o número de registro, fechas, tipo de persona y estado).
 - **Menú A:** los avisos de Telegram de retiros y devoluciones quedan pendientes. El director o un encargado puede enviarlos desde **Historial → Avisos de Telegram**.
-- **Menú B:** reportes y gráficos de las herramientas más solicitadas.
+- **Menú B:** reportes para el director con herramientas más solicitadas por alumnos y docentes, porcentajes de devolución por herramienta y tipo de persona. El resumen general también muestra una alerta visual de préstamos con unidades pendientes; no usa umbral horario ni envía Telegram automáticamente.
 
 ## Tecnologías
 
@@ -162,5 +162,5 @@ Disponible desde la versión 5. Con Composer instalado: `composer install` y lue
 | V1 | Base, login con dos roles, herramientas y stock | Hecha |
 | V2 | Nuevo diseño, inventario, encargados, retiros y devoluciones | Hecha |
 | V3 | Historiales con filtros y notificaciones por Telegram | Hecha |
-| V4 | Reportes y alertas de no devueltas | Pendiente |
+| V4 | Reportes y alertas de no devueltas | Hecha |
 | V5 | Pruebas, manual de usuario y cierre | Pendiente |

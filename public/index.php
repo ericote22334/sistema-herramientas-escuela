@@ -7,6 +7,8 @@ $pdo = db();
 $r = $pdo->query('SELECT COALESCE(SUM(stock_total),0) AS total, COALESCE(SUM(stock_disponible),0) AS disp, COALESCE(SUM(stock_disponible <= stock_minimo),0) AS bajo FROM herramientas WHERE activa = 1')->fetch();
 $enPrestamo = (int)$r['total'] - (int)$r['disp'];
 $pendientes = $pdo->query('SELECT * FROM (' . SQL_PRESTAMOS . ') t WHERE pendiente > 0 ORDER BY fecha_retiro DESC LIMIT 5')->fetchAll();
+$alertas = $pdo->query('SELECT COUNT(*) AS prestamos, COALESCE(SUM(t.pendiente), 0) AS unidades
+    FROM (' . SQL_PRESTAMOS . ') t WHERE t.pendiente > 0')->fetch();
 $hoy = $pdo->prepare('SELECT (SELECT COUNT(*) FROM prestamos WHERE DATE(fecha_retiro) = ?) AS retiros, (SELECT COUNT(*) FROM devoluciones WHERE DATE(fecha_devolucion) = ?) AS devs');
 $hoy->execute([date('Y-m-d'), date('Y-m-d')]);
 $hoy = $hoy->fetch();
@@ -30,8 +32,16 @@ include __DIR__ . '/../includes/header.php';
   <a class="btn btn-claro" href="devolucion-nueva.php">Registrar devolución</a>
   <a class="btn btn-claro" href="inventario.php">Ver inventario</a>
 </div>
-<div class="panel">
-  <div class="d-flex justify-content-between"><h2>Préstamos pendientes</h2><a href="devoluciones.php" class="small">Ver todos →</a></div>
+<div class="panel alerta-pendientes">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div><h2>Alerta: herramientas pendientes de devolución</h2>
+      <p class="small text-muted mb-2">Se muestran los préstamos con unidades pendientes, sin umbral de horas ni avisos automáticos.</p>
+    </div>
+    <span class="est <?= (int)$alertas['prestamos'] > 0 ? 'est-rojo' : 'est-verde' ?>">
+      <?= (int)$alertas['prestamos'] ?> préstamos · <?= (int)$alertas['unidades'] ?> unidades pendientes
+    </span>
+    <a href="devoluciones.php" class="small">Ver todos →</a>
+  </div>
   <div class="table-responsive"><table class="tabla">
     <thead><tr><th>Persona</th><th>Herramienta</th><th>Cant.</th><th>Retiro</th><th>Estado</th></tr></thead>
     <tbody>
