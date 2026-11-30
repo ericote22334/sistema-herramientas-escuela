@@ -76,8 +76,8 @@ Cambiar estas contraseñas antes de usar el sistema en la escuela.
 5. Ingresar como director o encargado → **Historial → Avisos de Telegram** → **Enviar mensaje de prueba**. Si llega el mensaje al celular, está todo listo.
 6. Para que el bot responda consultas sin tener una URL pública, abrir PowerShell en la carpeta del proyecto y dejar corriendo:
    ```powershell
-   cd C:\xampp\htdocs\sistema-herramientas-escuela
-   C:\xampp\php\php.exe poller_telegram.php
+   cd "C:\xampp\htdocs\sistemas computacionales\sistema-herramientas-escuela"
+& "C:\xampp\php\php.exe" .\poller_telegram.php
    ```
 
 Cada retiro y devolución genera un aviso que queda registrado en la tabla `notificaciones` con su estado:
