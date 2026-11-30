@@ -33,8 +33,8 @@ flowchart LR
     CU12(CU-12 Ver herramientas no devueltas)
   end
 
-  D --- CU01 & CU02 & CU03 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09 & CU10 & CU12
-  E --- CU01 & CU02 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09 & CU12
+  D --- CU01 & CU02 & CU03 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09 & CU10 & CU11 & CU12
+  E --- CU01 & CU02 & CU04 & CU05 & CU06 & CU07 & CU08 & CU09 & CU11 & CU12
   CU06 -. incluye .-> CU11
   CU07 -. incluye .-> CU11
   CU11 --- T
@@ -52,6 +52,7 @@ flowchart LR
 | CU-06 / CU-07 Retiros y devoluciones | ✔ | ✔ |
 | CU-08 / CU-09 Historiales | ✔ | ✔ |
 | CU-10 Reportes y estadísticas | ✔ | ✘ |
+| CU-11 Enviar notificación | ✔ | ✔ |
 | CU-12 Herramientas no devueltas | ✔ | ✔ |
 
 ## 3. Especificación de los casos de uso principales
@@ -96,8 +97,8 @@ flowchart LR
 - **Fin:** ayuda a decidir qué herramientas comprar.
 
 ### CU-11 Enviar notificación
-- **Actor secundario:** Telegram.
-- **Flujo principal:** 1) El sistema arma el mensaje ("La herramienta X fue retirada/devuelta por Y"). 2) Lo envía al chat del director mediante la API del bot. 3) Registra el resultado.
+- **Actores:** Director, Encargado; **actor secundario:** Telegram.
+- **Flujo principal:** 1) El sistema arma el mensaje ("La herramienta X fue retirada/devuelta por Y"). 2) El director o el encargado la envía desde "Historial → Avisos de Telegram" al chat configurado mediante la API del bot. 3) Registra el resultado.
 - **Alternativos:** la API no responde (timeout) o devuelve error → se registra como "fallida" y se reintenta; el usuario no ve interrumpido su trabajo.
 
 ### CU-12 Ver herramientas no devueltas

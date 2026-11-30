@@ -1,9 +1,9 @@
 <?php
-// API de los avisos de Telegram: listar, enviar mensajes y probar. Solo para el director.
+// API de los avisos de Telegram: listar, enviar mensajes y probar.
 require_once __DIR__ . '/../../includes/api.php';
 require_once __DIR__ . '/../../includes/helpers.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
-api_requerir_sesion(['director']);
+api_requerir_sesion(['director', 'encargado']);
 
 $accion = $_GET['accion'] ?? $_POST['accion'] ?? 'listar';
 $pdo = db();

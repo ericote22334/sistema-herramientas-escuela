@@ -2,10 +2,9 @@
 require_once __DIR__ . '/../includes/auth.php';
 requerir_login();
 
-// Pestañas: Retiros y Devoluciones (según el diseño) + Avisos de Telegram (solo director)
+// Pestañas: Retiros, Devoluciones y Avisos de Telegram
 $tab = $_GET['tab'] ?? 'retiros';
 if (!in_array($tab, ['retiros', 'devoluciones', 'avisos'], true)) $tab = 'retiros';
-if ($tab === 'avisos' && !es_director()) $tab = 'retiros';
 
 $titulos = ['retiros' => 'Historial de retiros', 'devoluciones' => 'Historial de devoluciones', 'avisos' => 'Avisos de Telegram'];
 $titulo = $titulos[$tab]; $seccion = 'historial';
@@ -21,7 +20,7 @@ include __DIR__ . '/../includes/header.php';
 <div class="pestanas mb-3">
   <a href="historial.php?tab=retiros" class="<?= $tab === 'retiros' ? 'activa' : '' ?>">Retiros</a>
   <a href="historial.php?tab=devoluciones" class="<?= $tab === 'devoluciones' ? 'activa' : '' ?>">Devoluciones</a>
-  <?php if (es_director()): ?><a href="historial.php?tab=avisos" class="<?= $tab === 'avisos' ? 'activa' : '' ?>">Avisos de Telegram</a><?php endif; ?>
+  <a href="historial.php?tab=avisos" class="<?= $tab === 'avisos' ? 'activa' : '' ?>">Avisos de Telegram</a>
 </div>
 
 <?php if ($tab === 'avisos'): ?>
@@ -48,7 +47,7 @@ include __DIR__ . '/../includes/header.php';
     <span class="form-text" id="contador"></span><div id="paginacion"></div>
   </div>
 </div>
-<div class="pie-nota">Los avisos quedan pendientes hasta que el director elija enviarlos desde esta pantalla.</div>
+<div class="pie-nota">Los avisos quedan pendientes hasta que el director o un encargado elija enviarlos desde esta pantalla.</div>
 
 <?php else: ?>
 <form id="filtros" class="panel" novalidate>

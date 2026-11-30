@@ -21,7 +21,7 @@ Los dos conocen y pueden explicar todo el proyecto.
 - Registro de retiros y devoluciones (con la persona que retira: alumno o profesor y curso).
 - El stock baja al retirar y sube al devolver.
 - Historial de retiros y de devoluciones con filtros de búsqueda (persona, herramienta o número de registro, fechas, tipo de persona y estado).
-- **Menú A:** los avisos de Telegram de retiros y devoluciones quedan pendientes. Solo se envían si el director los reintenta desde **Historial → Avisos de Telegram**.
+- **Menú A:** los avisos de Telegram de retiros y devoluciones quedan pendientes. El director o un encargado puede enviarlos desde **Historial → Avisos de Telegram**.
 - **Menú B:** reportes y gráficos de las herramientas más solicitadas.
 
 ## Tecnologías
@@ -73,7 +73,9 @@ Cambiar estas contraseñas antes de usar el sistema en la escuela.
    TELEGRAM_BOT_TOKEN=el_token_del_bot
    TELEGRAM_CHAT_ID=el_numero_de_chat
    ```
-5. Ingresar como director → **Historial → Avisos de Telegram** → **Enviar mensaje de prueba**. Si llega el mensaje al celular, está todo listo.
+5. Ingresar como director o encargado → **Historial → Avisos de Telegram** → **Enviar mensaje de prueba**. Si llega el mensaje al celular, está todo listo.
+6. Para iniciar el bot antes de enviar un /start ejecutar este comando en powershell: cd "C:\xampp\htdocs\sistemas computacionales\sistema-herramientas-escuela"
+C:\xampp\php\php.exe poller_telegram.php
 
 Cada retiro y devolución genera un aviso que queda registrado en la tabla `notificaciones` con su estado:
 
@@ -83,7 +85,7 @@ Cada retiro y devolución genera un aviso que queda registrado en la tabla `noti
 | Fallida | Se intentó y Telegram no respondió a tiempo o rechazó el mensaje. Se ve el motivo. |
 | Pendiente | Todavía no se solicitó el envío manual o falta completar el `.env`. |
 
-El registro de un retiro o devolución **no envía mensajes ni espera a Telegram**. El director puede enviar avisos individualmente o en lote desde **Historial → Avisos de Telegram**.
+El registro de un retiro o devolución **no envía mensajes ni espera a Telegram**. El director o un encargado puede enviar avisos individualmente o en lote desde **Historial → Avisos de Telegram**.
 
 **Problema frecuente en XAMPP:** si el mensaje de prueba falla con `SSL certificate problem`, PHP no encuentra los certificados. Solución recomendada: descargar `cacert.pem` desde curl.se/docs/caextract.html, guardarlo (por ejemplo en `C:\xampp\php\extras\ssl\cacert.pem`) y en `php.ini` poner `curl.cainfo="C:\xampp\php\extras\ssl\cacert.pem"`; reiniciar Apache. Solo para probar en una computadora local se puede poner `TELEGRAM_VERIFICAR_SSL=0` en el `.env`.
 
