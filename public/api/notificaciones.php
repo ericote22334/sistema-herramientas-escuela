@@ -1,5 +1,5 @@
 <?php
-// API de los avisos de Telegram: listar, reintentar y probar. Solo para el director.
+// API de los avisos de Telegram: listar, enviar mensajes y probar. Solo para el director.
 require_once __DIR__ . '/../../includes/api.php';
 require_once __DIR__ . '/../../includes/helpers.php';
 require_once __DIR__ . '/../../includes/notificaciones.php';
@@ -18,7 +18,8 @@ try {
         $paginas = max(1, (int)ceil($c['total'] / $por));
         $pagina = min(max(1, (int)($_GET['pagina'] ?? 1)), $paginas);
         $offset = ($pagina - 1) * $por;
-        $st = $pdo->query("SELECT n.id, n.prestamo_id, n.tipo, n.estado, n.detalle_error, n.intentos, n.fecha, h.nombre AS herramienta
+        $st = $pdo->query("SELECT n.id, n.prestamo_id, n.cantidad, n.tipo, n.estado, n.mensaje, n.detalle_error, n.intentos, n.fecha,
+            p.cantidad AS cantidad_prestamo, h.nombre AS herramienta
             FROM notificaciones n JOIN prestamos p ON p.id = n.prestamo_id JOIN herramientas h ON h.id = p.herramienta_id
             ORDER BY n.id DESC LIMIT $por OFFSET $offset");
 
@@ -27,9 +28,14 @@ try {
         $filas = [];
         foreach ($st->fetchAll() as $n) {
             [$cl, $tx] = $estados[$n['estado']];
+            $cantidad = $n['cantidad'] === null ? null : (int)$n['cantidad'];
+            if ($cantidad === null && preg_match('/\((\d+)\s+unidad(?:es)?\)/u', $n['mensaje'], $coincidencia)) {
+                $cantidad = (int)$coincidencia[1];
+            }
             $filas[] = [
                 'id' => (int)$n['id'], 'tipo' => $tipos[$n['tipo']], 'prestamo' => id_prestamo((int)$n['prestamo_id']),
-                'herramienta' => $n['herramienta'], 'fecha' => fecha_corta($n['fecha']), 'intentos' => (int)$n['intentos'],
+                'herramienta' => $n['herramienta'], 'cantidad' => $cantidad ?? (int)$n['cantidad_prestamo'],
+                'fecha' => fecha_corta($n['fecha']), 'intentos' => (int)$n['intentos'],
                 'detalle' => $n['detalle_error'], 'estado_clase' => $cl, 'estado_texto' => $tx, 'reintentable' => $n['estado'] !== 'enviada',
             ];
         }
@@ -40,7 +46,7 @@ try {
     // Todo lo que sigue modifica o llama a Telegram: solo POST con token CSRF
     api_requerir_post();
 
-    if ($accion === 'reintentar') {
+    if ($accion === 'enviar' || $accion === 'reintentar') {
         $id = (int)($_POST['id'] ?? 0);
         $st = $pdo->prepare('SELECT estado FROM notificaciones WHERE id = ?');
         $st->execute([$id]);
@@ -51,7 +57,7 @@ try {
         responder(['enviada' => $r['ok'], 'detalle' => $r['error']]);
     }
 
-    if ($accion === 'reintentar_todas') {
+    if ($accion === 'enviar_todos' || $accion === 'reintentar_todas') {
         responder(reintentar_pendientes());
     }
 

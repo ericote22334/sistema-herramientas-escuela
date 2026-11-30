@@ -21,7 +21,7 @@ Los dos conocen y pueden explicar todo el proyecto.
 - Registro de retiros y devoluciones (con la persona que retira: alumno o profesor y curso).
 - El stock baja al retirar y sube al devolver.
 - Historial de retiros y de devoluciones con filtros de búsqueda (persona, herramienta o número de registro, fechas, tipo de persona y estado).
-- **Menú A:** aviso por Telegram al director en cada retiro y devolución. Si Telegram no responde, la operación se guarda igual y el aviso se puede reintentar.
+- **Menú A:** los avisos de Telegram de retiros y devoluciones quedan pendientes. Solo se envían si el director los reintenta desde **Historial → Avisos de Telegram**.
 - **Menú B:** reportes y gráficos de las herramientas más solicitadas.
 
 ## Tecnologías
@@ -81,13 +81,51 @@ Cada retiro y devolución genera un aviso que queda registrado en la tabla `noti
 |---|---|
 | Enviada | Telegram confirmó la entrega. |
 | Fallida | Se intentó y Telegram no respondió a tiempo o rechazó el mensaje. Se ve el motivo. |
-| Pendiente | Todavía no se pudo intentar (por ejemplo, falta completar el `.env`). |
+| Pendiente | Todavía no se solicitó el envío manual o falta completar el `.env`. |
 
-Si Telegram no responde, **el retiro o la devolución se guardan igual** (la espera máxima es de 4 segundos). El director puede reintentar los avisos desde la misma pantalla.
+El registro de un retiro o devolución **no envía mensajes ni espera a Telegram**. El director puede enviar avisos individualmente o en lote desde **Historial → Avisos de Telegram**.
 
 **Problema frecuente en XAMPP:** si el mensaje de prueba falla con `SSL certificate problem`, PHP no encuentra los certificados. Solución recomendada: descargar `cacert.pem` desde curl.se/docs/caextract.html, guardarlo (por ejemplo en `C:\xampp\php\extras\ssl\cacert.pem`) y en `php.ini` poner `curl.cainfo="C:\xampp\php\extras\ssl\cacert.pem"`; reiniciar Apache. Solo para probar en una computadora local se puede poner `TELEGRAM_VERIFICAR_SSL=0` en el `.env`.
 
 > **Seguridad:** el archivo `.env` contiene claves y **nunca se sube a GitHub** (está en `.gitignore`).
+
+### Consultar retiros y devoluciones desde Telegram
+
+1. Importá `database/migracion-v3.sql` si ya tenías instalada la V3, o instalá desde `database/schema.sql`.
+2. Activá el webhook con una URL pública HTTPS:
+   `https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://TU-SITIO/public/api/telegram-webhook.php&secret_token=CLAVE_SECRETA`
+3. Opcionalmente agregá a `.env`:
+   ```
+   TELEGRAM_WEBHOOK_SECRET=CLAVE_SECRETA
+   ```
+4. Escribí cualquier mensaje al bot. Elegí **Devoluciones** o **Retiros**, y luego **Toda la lista** o **Buscar por filtros**.
+
+Ejemplos de búsqueda: `Matias`, `nombre:Matias`, `herramienta:taladro`, `codigo:HER-001`, `registro:PRE-001`, `persona:alumno`, `curso:3A`, `estado:parcial`, `desde:2026-01-01`, `hasta:2026-11-30` y `encargado:Maria`. Los filtros pueden combinarse con `|`.
+
+En XAMPP, mientras no tengas una URL HTTPS pública, dejá abierto el poller:
+
+```powershell
+C:\xampp\php\php.exe poller_telegram.php
+```
+
+No cierres esa consola. Al instalar el sistema nuevo, importá `database/migracion-v3.sql` para crear `telegram_conversaciones`.
+
+Para permitir un grupo de Telegram, configurá:
+
+```text
+TELEGRAM_ALLOWED_CHAT_IDS=-5331128644
+```
+
+Podés separar varios chats con comas. El bot debe estar agregado al grupo y recibir permisos para leer mensajes. Un grupo de WhatsApp no puede comunicarse con este bot de Telegram.
+
+Si el bot puede responder pruebas pero no escucha los mensajes normales del grupo:
+
+1. Abrí `@BotFather`.
+2. Enviá `/setprivacy`.
+3. Elegí `FerreyiraBot`.
+4. Elegí `Disable`.
+5. Quitá y agregá nuevamente el bot al grupo.
+6. En Telegram, desde el grupo, enviá `/start`.
 
 ## Estructura del proyecto
 

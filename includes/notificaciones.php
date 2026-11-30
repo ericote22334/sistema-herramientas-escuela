@@ -5,8 +5,8 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/helpers.php';
 
-const TELEGRAM_TIMEOUT_CONEXION = 2; // segundos para conectar
-const TELEGRAM_TIMEOUT_TOTAL = 4;    // segundos máximo por envío (la pantalla no queda colgada)
+const TELEGRAM_TIMEOUT_CONEXION = 5; // segundos para conectar
+const TELEGRAM_TIMEOUT_TOTAL = 10;   // segundos máximo por envío
 const MOTIVO_SIN_CONFIGURAR = 'Telegram no está configurado (faltan TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID en el archivo .env).';
 
 function telegram_configurado(): bool {
@@ -67,6 +67,7 @@ function telegram_enviar(string $texto): array {
             CURLOPT_TIMEOUT => TELEGRAM_TIMEOUT_TOTAL,
             CURLOPT_SSL_VERIFYPEER => $verificar,
             CURLOPT_SSL_VERIFYHOST => $verificar ? 2 : 0,
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
         ]);
         $respuesta = curl_exec($ch);
         $http = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
@@ -146,7 +147,7 @@ function reintentar_pendientes(int $limite = 20): array {
 
 // Punto de entrada: lo llaman retiros y devoluciones DESPUÉS de guardar la operación.
 // $tipo: 'retiro' | 'devolucion'. Para devoluciones se pasa el id de la devolución.
-// Captura cualquier error: jamás debe romper la operación que ya se guardó.
+// Solo registra el aviso como pendiente; el envío requiere una acción desde Historial > Avisos de Telegram.
 function notificar_evento(string $tipo, int $prestamoId, ?int $devolucionId = null): void {
     try {
         $pdo = db();
@@ -165,13 +166,8 @@ function notificar_evento(string $tipo, int $prestamoId, ?int $devolucionId = nu
         }
 
         $mensaje = construir_mensaje($tipo, $p, $cantidad, (int)$p['pendiente'], $cuando, $encargado);
-        $pdo->prepare("INSERT INTO notificaciones (prestamo_id, tipo, estado, mensaje, fecha) VALUES (?, ?, 'pendiente', ?, ?)")
-            ->execute([$prestamoId, $tipo, $mensaje, date('Y-m-d H:i:s')]);
-        $id = (int)$pdo->lastInsertId();
-
-        // Soltamos la sesión para no bloquear otras pantallas mientras esperamos a Telegram
-        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
-        intentar_envio($id);
+        $pdo->prepare("INSERT INTO notificaciones (prestamo_id, cantidad, tipo, estado, mensaje, fecha) VALUES (?, ?, ?, 'pendiente', ?, ?)")
+            ->execute([$prestamoId, $cantidad, $tipo, $mensaje, date('Y-m-d H:i:s')]);
     } catch (Throwable $e) {
         error_log('Aviso de Telegram no registrado: ' . $e->getMessage());
     }

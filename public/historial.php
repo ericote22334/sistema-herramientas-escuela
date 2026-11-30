@@ -16,7 +16,7 @@ $hastaDefecto = date('Y-m-d');
 include __DIR__ . '/../includes/header.php';
 ?>
 <div class="etiqueta">Trazabilidad del taller</div><h1><?= e($titulo) ?></h1>
-<p class="subtitulo"><?= $tab === 'avisos' ? 'Resultado de cada aviso enviado al director por Telegram.' : 'Buscá movimientos por persona, herramienta o fecha.' ?></p>
+<p class="subtitulo"><?= $tab === 'avisos' ? 'Consultá el estado y enviá los avisos por Telegram desde esta pantalla.' : 'Buscá movimientos por persona, herramienta o fecha.' ?></p>
 
 <div class="pestanas mb-3">
   <a href="historial.php?tab=retiros" class="<?= $tab === 'retiros' ? 'activa' : '' ?>">Retiros</a>
@@ -36,19 +36,19 @@ include __DIR__ . '/../includes/header.php';
     <h2 class="mb-0">Avisos registrados</h2>
     <div class="d-flex gap-2">
       <button type="button" id="probar" class="btn btn-claro btn-sm">Enviar mensaje de prueba</button>
-      <button type="button" id="reintentar-todas" class="btn btn-verde btn-sm">Reintentar pendientes y fallidos</button>
+      <button type="button" id="enviar-todas" class="btn btn-verde btn-sm">Enviar mensajes pendientes y fallidos</button>
     </div>
   </div>
   <div id="mensaje"></div>
   <div class="table-responsive"><table class="tabla">
-    <thead><tr><th>Fecha</th><th>Tipo</th><th>Préstamo</th><th>Herramienta</th><th>Estado</th><th>Intentos</th><th>Detalle</th><th>Acción</th></tr></thead>
-    <tbody id="tabla"><tr><td colspan="8" class="text-center text-muted py-4">Cargando...</td></tr></tbody>
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Préstamo</th><th>Herramienta</th><th>Cantidad de herramientas</th><th>Estado</th><th>Intentos</th><th>Detalle</th><th>Acción</th></tr></thead>
+    <tbody id="tabla"><tr><td colspan="9" class="text-center text-muted py-4">Cargando...</td></tr></tbody>
   </table></div>
   <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
     <span class="form-text" id="contador"></span><div id="paginacion"></div>
   </div>
 </div>
-<div class="pie-nota">Si Telegram no responde, el retiro o la devolución se guardan igual y el aviso queda acá para reintentarlo.</div>
+<div class="pie-nota">Los avisos quedan pendientes hasta que el director elija enviarlos desde esta pantalla.</div>
 
 <?php else: ?>
 <form id="filtros" class="panel" novalidate>

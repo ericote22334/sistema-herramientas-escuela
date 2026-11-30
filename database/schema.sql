@@ -4,6 +4,7 @@ SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS herramientas_eest1 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE herramientas_eest1;
 
+DROP TABLE IF EXISTS telegram_conversaciones;
 DROP TABLE IF EXISTS notificaciones;
 DROP TABLE IF EXISTS devoluciones;
 DROP TABLE IF EXISTS prestamos;
@@ -38,6 +39,15 @@ CREATE TABLE herramientas (
   CHECK (stock_disponible >= 0 AND stock_disponible <= stock_total)
 ) ENGINE=InnoDB;
 
+-- Estado de las conversaciones del bot por chat
+CREATE TABLE telegram_conversaciones (
+  chat_id VARCHAR(40) PRIMARY KEY,
+  tipo ENUM('retiros','devoluciones') NULL,
+  filtros VARCHAR(2000) NULL,
+  offset_lista INT NOT NULL DEFAULT 0,
+  actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 -- Un registro por retiro
 CREATE TABLE prestamos (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -53,6 +63,8 @@ CREATE TABLE prestamos (
   FOREIGN KEY (encargado_retiro_id) REFERENCES usuarios(id)
 ) ENGINE=InnoDB;
 CREATE INDEX idx_prestamos_fecha_retiro ON prestamos (fecha_retiro);
+CREATE INDEX idx_prestamos_persona ON prestamos (apellido, nombre);
+CREATE INDEX idx_prestamos_tipo_curso ON prestamos (tipo_persona, curso);
 
 -- Un registro por devolución (puede ser parcial: un préstamo tiene muchas devoluciones)
 CREATE TABLE devoluciones (
@@ -70,6 +82,7 @@ CREATE INDEX idx_devoluciones_fecha ON devoluciones (fecha_devolucion);
 CREATE TABLE notificaciones (
   id INT AUTO_INCREMENT PRIMARY KEY,
   prestamo_id INT NOT NULL,
+  cantidad INT NULL,
   tipo ENUM('retiro','devolucion','no_devuelta') NOT NULL,
   estado ENUM('enviada','fallida','pendiente') NOT NULL DEFAULT 'pendiente',
   mensaje VARCHAR(600) NOT NULL,        -- texto exacto del aviso (se reenvía igual al reintentar)
